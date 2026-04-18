@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Delay — DMAIC Project · Derwin Crisologo Jr.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080b10;
+  --surface: #0f1318;
+  --surface2: #161c24;
+  --surface3: #1d2430;
+  --border: #242e3d;
+  --border2: #2e3c50;
+  --gold: #f5a623;
+  --red: #e85d75;
+  --teal: #4bc9a8;
+  --violet: #7b7ef5;
+  --sky: #61afef;
+  --lavender: #c678dd;
+  --lime: #98c379;
+  --text: #dde4f0;
+  --text2: #a8b4c8;
+  --muted: #5c6a80;
+  --define: #4bc9a8;
+  --measure: #61afef;
+  --analyze: #f5a623;
+  --improve: #7b7ef5;
+  --control: #e85d75;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* grid bg */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(75,201,168,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(75,201,168,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── Layout ── */
+.wrapper { max-width: 1260px; margin: 0 auto; padding: 0 24px 80px; position:relative; z-index:1; }
+
+/* ── NAV ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(8,11,16,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.topnav-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  overflow-x: auto;
+}
+.nav-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-btn:hover { color: var(--text); background: var(--surface2); }
+.nav-btn.active { color: var(--text); background: var(--surface3); border-color: var(--border2); }
+.nav-btn.d { color: var(--define); }
+.nav-btn.m { color: var(--measure); }
+.nav-btn.a { color: var(--analyze); }
+.nav-btn.i { color: var(--improve); }
+.nav-btn.c { color: var(--control); }
+
+/* ── HERO ── */
+.hero {
+  padding: 72px 0 48px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 56px;
+}
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before { content:''; width:28px; height:1px; background:var(--teal); }
+h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+}
+h1 em { color: var(--gold); font-style: normal; }
+.hero-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.8;
+  max-width: 680px;
+  margin-bottom: 32px;
+}
+.kpi-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 22px;
+  min-width: 160px;
+}
+.kpi-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.kpi-val { font-size: 28px; font-weight: 800; color: var(--gold); }
+.kpi-desc { font-family:'DM Mono',monospace; font-size:10px; color:var(--text2); margin-top:2px; }
+.kpi.red .kpi-val { color: var(--red); }
+.kpi.teal .kpi-val { color: var(--teal); }
+.kpi.violet .kpi-val { color: var(--violet); }
+
+/* ── SECTION ── */
+.section { margin-bottom: 64px; }
+.section-head { margin-bottom: 28px; }
+.phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid;
+  margin-bottom: 12px;
+}
+.phase-tag.define  { color: var(--define);  border-color: var(--define);  background: rgba(75,201,168,0.07); }
+.phase-tag.measure { color: var(--measure); border-color: var(--measure); background: rgba(97,175,239,0.07); }
+.phase-tag.analyze { color: var(--analyze); border-color: var(--analyze); background: rgba(245,166,35,0.07); }
+.phase-tag.improve { color: var(--improve); border-color: var(--improve); background: rgba(123,126,245,0.07); }
+.phase-tag.control { color: var(--control); border-color: var(--control); background: rgba(232,93,117,0.07); }
+
+h2 { font-size: clamp(20px, 2.5vw, 28px); font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+.section-desc { font-family:'DM Mono',monospace; font-size:12px; color:var(--text2); line-height:1.7; max-width:700px; }
+
+/* ── GRID LAYOUTS ── */
+.col2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.col3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.col-70-30 { display:grid; grid-template-columns:2fr 1fr; gap:20px; }
+.col-30-70 { display:grid; grid-template-columns:1fr 2fr; gap:20px; }
+@media(max-width:900px) {
+  .col2,.col3,.col-70-30,.col-30-70 { grid-template-columns:1fr; }
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+.card-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.card-sub { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:18px; }
+canvas { width:100% !important; max-height:320px; }
+
+/* ── PHASE BANNER ── */
+.phase-banner {
+  border-radius: 14px;
+  padding: 24px 28px;
+  border: 1px solid;
+  margin-bottom: 20px;
+}
+.phase-banner.define  { background:rgba(75,201,168,0.05);  border-color:rgba(75,201,168,0.2); }
+.phase-banner.measure { background:rgba(97,175,239,0.05);  border-color:rgba(97,175,239,0.2); }
+.phase-banner.analyze { background:rgba(245,166,35,0.05);  border-color:rgba(245,166,35,0.2); }
+.phase-banner.improve { background:rgba(123,126,245,0.05); border-color:rgba(123,126,245,0.2); }
+.phase-banner.control { background:rgba(232,93,117,0.05);  border-color:rgba(232,93,117,0.2); }
+.banner-body { font-family:'DM Mono',monospace; font-size:12px; color:var(--text2); line-height:1.8; }
+.banner-body strong { color:var(--text); }
+
+/* ── TABLE ── */
+.data-table { width:100%; border-collapse:collapse; font-family:'DM Mono',monospace; font-size:12px; }
+.data-table th {
+  text-align:left;
+  padding:10px 14px;
+  font-size:9px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--muted);
+  background:var(--surface2);
+  border-bottom:1px solid var(--border2);
+}
+.data-table td {
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  color:var(--text2);
+  vertical-align:middle;
+}
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:var(--surface2); }
+.data-table .rank { color:var(--muted); font-size:10px; }
+.data-table .cause { color:var(--text); font-weight:600; }
+.data-table .count { color:var(--gold); font-size:14px; font-weight:700; }
+.data-table .pct-text { color:var(--text2); }
+.data-table .cum-text { color:var(--sky); }
+.bar-cell { width:160px; }
+.bar-wrap { background:var(--border); border-radius:3px; height:6px; overflow:hidden; }
+.bar-fill { height:6px; border-radius:3px; transition:width 0.6s ease; }
+.priority-badge {
+  font-size:9px;
+  padding:2px 8px;
+  border-radius:10px;
+  white-space:nowrap;
+}
+.p-critical { background:rgba(232,93,117,0.2); color:var(--red); border:1px solid rgba(232,93,117,0.3); }
+.p-high     { background:rgba(245,166,35,0.2);  color:var(--gold); border:1px solid rgba(245,166,35,0.3); }
+.p-medium   { background:rgba(97,175,239,0.2);  color:var(--sky);  border:1px solid rgba(97,175,239,0.3); }
+.p-low      { background:rgba(152,195,121,0.15);color:var(--lime); border:1px solid rgba(152,195,121,0.3); }
+
+/* ── DMAIC TABLE ── */
+.dmaic-table { width:100%; border-collapse:collapse; }
+.dmaic-table th {
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--muted);
+  background:var(--surface2);
+  padding:10px 16px;
+  text-align:left;
+  border-bottom:2px solid var(--border2);
+}
+.dmaic-table td {
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+  font-size:13px;
+  line-height:1.6;
+}
+.dmaic-table tr:last-child td { border-bottom:none; }
+.dmaic-table tr:hover td { background:var(--surface2); }
+.phase-cell {
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  padding-left:20px !important;
+  border-left:3px solid;
+}
+.phase-cell.define  { color:var(--define);  border-left-color:var(--define); }
+.phase-cell.measure { color:var(--measure); border-left-color:var(--measure); }
+.phase-cell.analyze { color:var(--analyze); border-left-color:var(--analyze); }
+.phase-cell.improve { color:var(--improve); border-left-color:var(--improve); }
+.phase-cell.control { color:var(--control); border-left-color:var(--control); }
+.criteria-cell { font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); }
+.desc-cell { color:var(--text); }
+.evidence-cell { font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; }
+
+/* ── VOC CARDS ── */
+.voc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.voc-card {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-left:3px solid var(--teal);
+  border-radius:10px;
+  padding:16px 18px;
+  font-size:12px;
+  line-height:1.7;
+  color:var(--text2);
+  font-style:italic;
+}
+.voc-card::before { content:'"'; color:var(--teal); font-size:22px; line-height:1; display:block; margin-bottom:4px; font-style:normal; }
+
+/* ── SIPOC TABLE ── */
+.sipoc-wrap { overflow-x:auto; }
+.sipoc-table { width:100%; border-collapse:collapse; min-width:700px; }
+.sipoc-table th {
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  text-align:center;
+  padding:12px 16px;
+  border:1px solid var(--border2);
+}
+.sipoc-table td {
+  padding:10px 14px;
+  border:1px solid var(--border);
+  font-size:12px;
+  color:var(--text2);
+  vertical-align:top;
+}
+.sipoc-table td ul { list-style:none; display:flex; flex-direction:column; gap:5px; }
+.sipoc-table td ul li::before { content:'→ '; color:var(--muted); }
+.sipoc-s  { background:rgba(75,201,168,0.08); color:var(--define); }
+.sipoc-i  { background:rgba(97,175,239,0.08);  color:var(--measure); }
+.sipoc-p  { background:rgba(245,166,35,0.08);  color:var(--analyze); }
+.sipoc-o  { background:rgba(123,126,245,0.08); color:var(--improve); }
+.sipoc-c  { background:rgba(232,93,117,0.08);  color:var(--control); }
+
+/* ── FISHBONE ── */
+.fishbone-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.fishbone-cat {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px;
+}
+.fishbone-cat h4 { font-size:11px; font-family:'DM Mono',monospace; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; }
+.fishbone-cat ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
+.fishbone-cat ul li { font-size:12px; color:var(--text2); line-height:1.5; padding-left:14px; position:relative; }
+.fishbone-cat ul li::before { content:'▸'; position:absolute; left:0; color:var(--muted); font-size:9px; top:2px; }
+.fishbone-cat ul li strong { color:var(--text); }
+
+/* ── 5 WHYS ── */
+.whys { display:flex; flex-direction:column; gap:0; }
+.why-row { display:flex; gap:16px; align-items:flex-start; padding:14px 0; border-bottom:1px solid var(--border); }
+.why-row:last-child { border-bottom:none; }
+.why-num { font-family:'DM Mono',monospace; font-size:28px; font-weight:700; color:var(--border2); min-width:40px; line-height:1; }
+.why-content {}
+.why-q { font-size:12px; color:var(--muted); font-family:'DM Mono',monospace; margin-bottom:4px; }
+.why-a { font-size:13px; color:var(--text); line-height:1.6; }
+.why-a strong { color:var(--gold); }
+
+/* ── RECOMMENDATIONS ── */
+.rec-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+.rec-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+.rec-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:2px;
+  background:var(--rc, var(--teal));
+}
+.rec-pri { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--rc,var(--teal)); margin-bottom:8px; }
+.rec-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:8px; }
+.rec-body { font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; }
+.rec-cause { display:inline-block; margin-top:8px; font-size:9px; padding:2px 8px; border-radius:8px; background:var(--surface2); border:1px solid var(--border2); color:var(--muted); }
+
+/* ── CONTROL TABLE ── */
+.ctrl-table { width:100%; border-collapse:collapse; font-size:12px; }
+.ctrl-table th { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); background:var(--surface2); padding:10px 14px; text-align:left; border-bottom:1px solid var(--border2); }
+.ctrl-table td { padding:12px 14px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:top; line-height:1.6; }
+.ctrl-table tr:last-child td { border-bottom:none; }
+.ctrl-table tr:hover td { background:var(--surface2); }
+.ctrl-table .metric { color:var(--text); font-weight:600; }
+
+/* ── FOOTER ── */
+.footer { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); text-align:center; letter-spacing:0.1em; padding-top:32px; border-top:1px solid var(--border); }
+
+/* proponent */
+.proponent {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  margin-bottom: 28px;
+}
+.proponent-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proponent-label::after { content: ':'; }
+.proponent-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.01em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.card,.phase-banner,.rec-card { animation:fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <button class="nav-btn" onclick="scrollTo('hero')">Overview</button>
+    <button class="nav-btn d" onclick="scrollTo('define')">D — Define</button>
+    <button class="nav-btn m" onclick="scrollTo('measure')">M — Measure</button>
+    <button class="nav-btn a" onclick="scrollTo('analyze')">A — Analyze</button>
+    <button class="nav-btn i" onclick="scrollTo('improve')">I — Improve</button>
+    <button class="nav-btn c" onclick="scrollTo('control')">C — Control</button>
+    <button class="nav-btn" onclick="scrollTo('dmaic-rubric')">DMAIC Rubric</button>
+  </div>
+</nav>
+
+<div class="wrapper">
+
+<!-- ══════════════════════════════════════════════════════════════ HERO -->
+<section class="hero" id="hero">
+  <div class="eyebrow">DMAIC Project</div>
+  <h1>Reducing Employee<br><em>Onboarding Cycle Time</em></h1>
+  <p class="hero-sub">
+    A mid-sized organization hiring 25 employees/month faces a slow, inconsistent, and frustrating onboarding process.
+    This analysis applies the DMAIC framework across 500 delay records and 15 root causes to identify where the pipeline breaks down and what should be done about it.
+  </p>
+  <div class="proponent">
+    <span class="proponent-label">Proponent</span>
+    <span class="proponent-name">Derwin Crisologo Jr.</span>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Avg Cycle Time</div><div class="kpi-val">28 days</div><div class="kpi-desc">current state</div></div>
+    <div class="kpi red"><div class="kpi-label">Gap to Target</div><div class="kpi-val">+8 days</div><div class="kpi-desc">target is 20 days</div></div>
+    <div class="kpi teal"><div class="kpi-label">Total Delay Records</div><div class="kpi-val">500</div><div class="kpi-desc">across 15 causes</div></div>
+    <div class="kpi violet"><div class="kpi-label">Top 3 Causes</div><div class="kpi-val">43.4%</div><div class="kpi-desc">of all delays</div></div>
+    <div class="kpi"><div class="kpi-label">Best Case</div><div class="kpi-val">&lt;15 days</div><div class="kpi-desc">some employees</div></div>
+    <div class="kpi red"><div class="kpi-label">Worst Case</div><div class="kpi-val">&gt;40 days</div><div class="kpi-desc">high variation</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ DEFINE -->
+<section class="section" id="define">
+  <div class="section-head">
+    <div class="phase-tag define">Phase 1 — Define</div>
+    <h2>What is the problem and where does it live?</h2>
+    <p class="section-desc">The Define phase establishes the problem statement, process scope, customers, and voice of the customer. It frames the case without presupposing solutions.</p>
+  </div>
+
+  <!-- Problem Statement Banner -->
+  <div class="phase-banner define" style="margin-bottom:20px;">
+    <div class="card-title" style="margin-bottom:8px; color:var(--define);">Problem Statement</div>
+    <div class="banner-body">
+      The employee onboarding process at this organization consistently <strong>exceeds the target cycle time of 20 days</strong>, averaging <strong>28 days</strong> with high variation (under 15 to over 40 days). This delays new hire productivity, reduces manager satisfaction, and creates an inconsistent experience. The process has no single end-to-end owner, and delays span multiple functional departments including IT, HR, Procurement, Management, and Compliance.
+    </div>
+  </div>
+
+  <!-- Process Scope -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Process Scope</div>
+    <div class="card-sub">Defined start and end boundaries for this case</div>
+    <div class="col3">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;">START →</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6;">Candidate <strong>accepts</strong> the job offer</div>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">IN SCOPE</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;">IT provisioning · HR admin · Equipment · Orientation · Payroll setup · Access &amp; badges · Training</div>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);margin-bottom:8px;">END →</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6;">Employee is <strong>fully ready to work</strong> — equipment, system access, and orientation completed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col2" style="margin-bottom:20px;">
+    <!-- Customers -->
+    <div class="card">
+      <div class="card-title">Customers (CTQ Stakeholders)</div>
+      <div class="card-sub">Those served by the onboarding process</div>
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Primary Need</th></tr></thead>
+        <tbody>
+          <tr><td>New Employees</td><td>Fast, smooth, well-communicated start</td></tr>
+          <tr><td>Hiring Managers</td><td>Productive team member, fast ramp-up</td></tr>
+          <tr><td>Human Resources (HR)</td><td>Compliant, accurate records; low rework</td></tr>
+          <tr><td>Information Technology (IT)</td><td>Timely provisioning requests; clear SLAs</td></tr>
+          <tr><td>Compliance / Payroll</td><td>Complete data; no missing documentation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- VOC -->
+    <div class="card">
+      <div class="card-title">Voice of the Customer (VOC)</div>
+      <div class="card-sub">Qualitative feedback from recent onboarding surveys</div>
+      <div class="voc-grid">
+        <div class="voc-card">I didn't know who to contact during my first week.</div>
+        <div class="voc-card">My laptop arrived after my start date.</div>
+        <div class="voc-card">System access took weeks to complete.</div>
+        <div class="voc-card">I spent a lot of time waiting without updates.</div>
+        <div class="voc-card">The onboarding experience varies by department.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIPOC -->
+  <div class="card">
+    <div class="card-title">SIPOC Diagram</div>
+    <div class="card-sub">High-level process map across Suppliers → Inputs → Process → Outputs → Customers</div>
+    <div class="sipoc-wrap">
+      <table class="sipoc-table">
+        <thead>
+          <tr>
+            <th class="sipoc-s">Suppliers</th>
+            <th class="sipoc-i">Inputs</th>
+            <th class="sipoc-p">Process</th>
+            <th class="sipoc-o">Outputs</th>
+            <th class="sipoc-c">Customers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><ul>
+              <li>HR Department</li>
+              <li>IT Department</li>
+              <li>Hiring Manager</li>
+              <li>Procurement</li>
+              <li>Compliance / Legal</li>
+              <li>Payroll</li>
+              <li>Training team</li>
+              <li>Vendors</li>
+            </ul></td>
+            <td><ul>
+              <li>Signed offer letter</li>
+              <li>New hire personal data</li>
+              <li>IT provisioning request</li>
+              <li>Equipment order</li>
+              <li>Background check request</li>
+              <li>Payroll information</li>
+              <li>Training schedules</li>
+              <li>Manager approvals</li>
+            </ul></td>
+            <td><ul>
+              <li>Offer acceptance confirmed</li>
+              <li>New hire paperwork completed</li>
+              <li>Background check initiated</li>
+              <li>IT accounts provisioned</li>
+              <li>Equipment ordered &amp; delivered</li>
+              <li>Payroll &amp; badges set up</li>
+              <li>Orientation scheduled</li>
+              <li>Training completed</li>
+            </ul></td>
+            <td><ul>
+              <li>Fully provisioned employee</li>
+              <li>Active system access</li>
+              <li>Completed orientation</li>
+              <li>Accurate HR records</li>
+              <li>Payroll-ready profile</li>
+              <li>Security clearance (if req.)</li>
+            </ul></td>
+            <td><ul>
+              <li>New employees</li>
+              <li>Hiring managers</li>
+              <li>Human Resources</li>
+              <li>IT Department</li>
+              <li>Compliance / Payroll</li>
+            </ul></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ MEASURE -->
+<section class="section" id="measure">
+  <div class="section-head">
+    <div class="phase-tag measure">Phase 2 — Measure</div>
+    <h2>How bad is the problem, and what does the data say?</h2>
+    <p class="section-desc">The Measure phase quantifies performance against CTQs, identifies the key metrics, and presents the delay data for Pareto analysis. All 500 records are analyzed below.</p>
+  </div>
+
+  <!-- Metrics Banner -->
+  <div class="phase-banner measure" style="margin-bottom:20px;">
+    <div class="card-title" style="margin-bottom:8px; color:var(--measure);">Critical to Quality (CTQ) Metrics</div>
+    <div class="banner-body">
+      <strong>Primary CTQ:</strong> Onboarding Cycle Time (days from offer acceptance to fully ready to work) — Target: ≤ 20 days &nbsp;|&nbsp; Current: 28 days (40% above target)<br>
+      <strong>Secondary CTQs:</strong> % of hires completed within target · Delay frequency by cause · First-day readiness rate<br>
+      <strong>Data Source:</strong> 500 delay records across 15 identified delay categories · Data covers multiple departments and hiring cohorts.
+    </div>
+  </div>
+
+  <!-- Full Data Table -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Delay Cause Frequency Table</div>
+    <div class="card-sub">All 500 records · Ranked by frequency · Includes cumulative % for Pareto analysis</div>
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="delay-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Delay Cause</th>
+            <th>Category</th>
+            <th>Count</th>
+            <th>% of Total</th>
+            <th>Cumulative %</th>
+            <th>Visual</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="delay-tbody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Horizontal Bar Chart -->
+  <div class="col2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">Delay Frequency — All Causes</div>
+      <div class="card-sub">Ranked horizontal bar · n = 500</div>
+      <canvas id="hbarChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Category Distribution</div>
+      <div class="card-sub">6 functional areas · donut chart</div>
+      <canvas id="donutChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Pareto -->
+  <div class="card">
+    <div class="card-title">Pareto Chart — Cumulative Impact</div>
+    <div class="card-sub">Bars = frequency per cause · Line = cumulative % · 80% line marked</div>
+    <canvas id="paretoChart" style="max-height:360px;"></canvas>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ ANALYZE -->
+<section class="section" id="analyze">
+  <div class="section-head">
+    <div class="phase-tag analyze">Phase 3 — Analyze</div>
+    <h2>What are the root causes behind the delays?</h2>
+    <p class="section-desc">The Analyze phase uses Fishbone (Ishikawa) diagrams, 5 Whys, and cause prioritization to distinguish root causes from symptoms and identify high-leverage intervention points.</p>
+  </div>
+
+  <!-- Fishbone -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Fishbone (Ishikawa) Diagram — Root Causes of Onboarding Delays</div>
+    <div class="card-sub">Effect: Onboarding cycle time exceeds 20-day target · Causes organized by category</div>
+    <div class="fishbone-grid">
+      <div class="fishbone-cat">
+        <h4 style="color:var(--red);">People</h4>
+        <ul>
+          <li><strong>No single process owner</strong> — responsibility diffuse</li>
+          <li>Manager approvals delayed — no accountability</li>
+          <li>HR staff manually entering data — error-prone</li>
+          <li>New hires unclear on who to contact</li>
+        </ul>
+      </div>
+      <div class="fishbone-cat">
+        <h4 style="color:var(--gold);">Process</h4>
+        <ul>
+          <li><strong>IT provisioning done post-start-date</strong> — not triggered at offer</li>
+          <li>No standardized onboarding checklist</li>
+          <li>Paperwork not digital — incomplete submissions common</li>
+          <li>Training scheduled reactively, not proactively</li>
+        </ul>
+      </div>
+      <div class="fishbone-cat">
+        <h4 style="color:var(--sky);">Technology</h4>
+        <ul>
+          <li><strong>No automated IT provisioning workflow</strong></li>
+          <li>HR systems not integrated with IT ticketing</li>
+          <li>No self-service onboarding portal for new hires</li>
+          <li>Offer letter corrections done manually</li>
+        </ul>
+      </div>
+      <div class="fishbone-cat">
+        <h4 style="color:var(--teal);">Equipment / Materials</h4>
+        <ul>
+          <li><strong>Laptops ordered after start date confirmed</strong> — too late</li>
+          <li>No pre-staging inventory of hardware</li>
+          <li>Vendor delays for specialized equipment</li>
+          <li>Badge/access setup not bundled with hire confirmation</li>
+        </ul>
+      </div>
+      <div class="fishbone-cat">
+        <h4 style="color:var(--violet);">Measurement / Information</h4>
+        <ul>
+          <li>No real-time visibility into onboarding status</li>
+          <li>Delays discovered at start date, not before</li>
+          <li>No SLA tracking per functional team</li>
+          <li>No notification system for blockers</li>
+        </ul>
+      </div>
+      <div class="fishbone-cat">
+        <h4 style="color:var(--lavender);">Environment / Policy</h4>
+        <ul>
+          <li>Fluctuating hire volume strains shared resources</li>
+          <li>Multi-department approvals with no escalation path</li>
+          <li>Background check and security clearance timelines externally constrained</li>
+          <li>Departmental inconsistency — no universal standard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 Whys -->
+  <div class="col2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">5 Whys — IT Access Not Provisioned (101 delays)</div>
+      <div class="card-sub">Drilling to root cause for the #1 delay driver</div>
+      <div class="whys">
+        <div class="why-row"><div class="why-num">1</div><div class="why-content"><div class="why-q">Why do new hires lack system access on Day 1?</div><div class="why-a">Because <strong>IT provisioning is not completed before the start date.</strong></div></div></div>
+        <div class="why-row"><div class="why-num">2</div><div class="why-content"><div class="why-q">Why isn't provisioning completed before the start date?</div><div class="why-a">Because <strong>IT receives the provisioning request too late</strong> — often only days before or at start.</div></div></div>
+        <div class="why-row"><div class="why-num">3</div><div class="why-content"><div class="why-q">Why does IT receive the request so late?</div><div class="why-a">Because <strong>HR does not trigger the IT ticket until paperwork is fully complete</strong>, which itself is delayed.</div></div></div>
+        <div class="why-row"><div class="why-num">4</div><div class="why-content"><div class="why-q">Why wait for paperwork completion to trigger IT?</div><div class="why-a">Because <strong>there is no automated integration</strong> between the offer acceptance event and the IT provisioning workflow.</div></div></div>
+        <div class="why-row"><div class="why-num">5</div><div class="why-content"><div class="why-q">Why is there no automated trigger?</div><div class="why-a"><strong>Root Cause:</strong> The onboarding process was designed as a sequential checklist with no digital workflow automation — IT is a downstream step with no advance trigger from offer events.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cause Prioritization — C&E Matrix Summary</div>
+      <div class="card-sub">Causes rated by frequency × impact on CTQ cycle time</div>
+      <canvas id="bubbleChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Category Analysis Chart -->
+  <div class="card">
+    <div class="card-title">Root Cause Categories — Comparative Impact</div>
+    <div class="card-sub">Frequency and cumulative share across 6 functional areas</div>
+    <canvas id="catBarChart" style="max-height:260px;"></canvas>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ IMPROVE -->
+<section class="section" id="improve">
+  <div class="section-head">
+    <div class="phase-tag improve">Phase 4 — Improve</div>
+    <h2>What should be done, and in what order?</h2>
+    <p class="section-desc">Improvement recommendations are directly tied to prioritized root causes. Solutions are process-focused, feasible, and sequenced by impact and effort.</p>
+  </div>
+
+  <div class="phase-banner improve" style="margin-bottom:20px;">
+    <div class="card-title" style="margin-bottom:8px;color:var(--improve);">Improvement Goal</div>
+    <div class="banner-body">Reduce average onboarding cycle time from <strong>28 days to ≤ 20 days</strong>, eliminate same-day or post-start delays for IT, equipment, and access, and reduce variation so that fewer than 10% of hires take more than 25 days.</div>
+  </div>
+
+  <div class="rec-grid" style="margin-bottom:24px;">
+    <div class="rec-card" style="--rc:var(--red);">
+      <div class="rec-pri">Critical — Do Now</div>
+      <div class="rec-title">Automate IT Provisioning at Offer Acceptance</div>
+      <div class="rec-body">Integrate HRIS with IT ticketing so accounts are automatically created when an offer letter is signed — not manually triggered at start date. Target: Day 1 access guaranteed. Estimated impact: eliminates ~101 delays per cycle.</div>
+      <span class="rec-cause">Addresses: IT system access (101)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--red);">
+      <div class="rec-pri">Critical — Do Now</div>
+      <div class="rec-title">Deploy Digital Onboarding Portal</div>
+      <div class="rec-body">Replace manual paper-based paperwork with a digital portal featuring real-time validation, e-signatures, and auto-routing. Eliminates incomplete submissions, HR entry errors, and offer letter correction loops.</div>
+      <span class="rec-cause">Addresses: Paperwork, HR errors, Offer letters (114)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--gold);">
+      <div class="rec-pri">High Priority — 30 Days</div>
+      <div class="rec-title">Pre-Stage Laptop Inventory</div>
+      <div class="rec-body">Partner with Procurement to maintain a buffer stock of pre-configured laptops. Trigger the hardware request at offer acceptance — not start date confirmation. Target: equipment delivered 3 days before start.</div>
+      <span class="rec-cause">Addresses: Laptop not delivered (58)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--gold);">
+      <div class="rec-pri">High Priority — 30 Days</div>
+      <div class="rec-title">Manager SLA Enforcement + Auto-Escalation</div>
+      <div class="rec-body">Implement automated reminders and escalation rules for manager approvals exceeding 48 hours. Make approval SLAs visible to HR leads. Reduces management-driven bottlenecks with no major process overhaul needed.</div>
+      <span class="rec-cause">Addresses: Manager delays, start date changes (51)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--sky);">
+      <div class="rec-pri">Medium Priority — 60 Days</div>
+      <div class="rec-title">Pre-Hire Compliance Checklist</div>
+      <div class="rec-body">Launch background checks and security clearance requests at offer acceptance, not start date. Create a pre-hire compliance checklist with automated reminders and status tracking for each case.</div>
+      <span class="rec-cause">Addresses: Background checks, security clearance (50)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--sky);">
+      <div class="rec-pri">Medium Priority — 60 Days</div>
+      <div class="rec-title">Pre-Schedule Training Cohorts</div>
+      <div class="rec-body">Establish regular orientation and training cohort schedules (e.g., bi-weekly) rather than scheduling reactively per hire. Vendor onboarding SLAs should be tracked and escalated. Reduce scheduling-driven delays.</div>
+      <span class="rec-cause">Addresses: Training, vendor onboarding, orientation (66)</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--lime);">
+      <div class="rec-pri">Ongoing — Structural</div>
+      <div class="rec-title">Appoint an Onboarding Process Owner</div>
+      <div class="rec-body">Designate a single owner with cross-functional authority over all 6 areas. No single team currently owns end-to-end onboarding — this drives inconsistency and finger-pointing. Owner accountable to 90-day remediation roadmap.</div>
+      <span class="rec-cause">Addresses: Systemic coordination failure</span>
+    </div>
+    <div class="rec-card" style="--rc:var(--lime);">
+      <div class="rec-pri">Ongoing — Structural</div>
+      <div class="rec-title">Payroll &amp; Badge Setup Parallelized</div>
+      <div class="rec-body">Move payroll setup and badge/access provisioning to run in parallel with IT provisioning rather than sequentially. Both should trigger at offer acceptance. Eliminates sequential waiting time across three separate teams.</div>
+      <span class="rec-cause">Addresses: Payroll, badge/access (45)</span>
+    </div>
+  </div>
+
+  <!-- Implementation Timeline -->
+  <div class="card">
+    <div class="card-title">Implementation Sequence — Expected Impact</div>
+    <div class="card-sub">Estimated delays eliminated per initiative, sorted by priority wave</div>
+    <canvas id="impactChart" style="max-height:280px;"></canvas>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ CONTROL -->
+<section class="section" id="control">
+  <div class="section-head">
+    <div class="phase-tag control">Phase 5 — Control</div>
+    <h2>How do we sustain the gains?</h2>
+    <p class="section-desc">The Control phase defines monitoring mechanisms, ownership, and response plans to ensure improvements are sustained and don't regress over time.</p>
+  </div>
+
+  <div class="phase-banner control" style="margin-bottom:20px;">
+    <div class="card-title" style="margin-bottom:8px;color:var(--control);">Control Objective</div>
+    <div class="banner-body">Maintain onboarding cycle time ≤ 20 days for ≥ 90% of new hires. Detect and respond to performance degradation within one hiring cohort. All functional areas report to the Onboarding Process Owner via a shared dashboard.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Control Plan</div>
+    <div class="card-sub">Monitoring method, owner, frequency, and response for each critical metric</div>
+    <div style="overflow-x:auto;">
+      <table class="ctrl-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Target / Spec Limit</th>
+            <th>Monitoring Method</th>
+            <th>Frequency</th>
+            <th>Owner</th>
+            <th>Response if Out of Control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric">Avg Onboarding Cycle Time</td>
+            <td>≤ 20 days</td>
+            <td>HRIS dashboard; weekly cohort report</td>
+            <td>Weekly</td>
+            <td>Onboarding Process Owner</td>
+            <td>Escalate to HR Director; review top 3 delay causes; trigger corrective action within 5 business days</td>
+          </tr>
+          <tr>
+            <td class="metric">% Hires Day-1 Ready (IT + Equipment)</td>
+            <td>≥ 95%</td>
+            <td>IT provisioning log; equipment delivery confirmation</td>
+            <td>Per cohort</td>
+            <td>IT Lead + Procurement Lead</td>
+            <td>Review provisioning trigger log; check if HRIS→IT integration is firing; escalate if failure rate &gt; 5%</td>
+          </tr>
+          <tr>
+            <td class="metric">IT Provisioning Lead Time</td>
+            <td>≤ 5 business days from offer acceptance</td>
+            <td>IT ticketing system (auto-stamped on offer event)</td>
+            <td>Per new hire</td>
+            <td>IT Manager</td>
+            <td>Flag ticket if SLA breach; auto-notify Onboarding Owner; investigate workflow trigger failure</td>
+          </tr>
+          <tr>
+            <td class="metric">Paperwork Completion Rate</td>
+            <td>100% before start date</td>
+            <td>Digital onboarding portal completion tracking</td>
+            <td>Daily (pre-start)</td>
+            <td>HR Coordinator</td>
+            <td>Send automated reminder at Day -10 and Day -5; escalate to manager if not complete by Day -3</td>
+          </tr>
+          <tr>
+            <td class="metric">Manager Approval Lead Time</td>
+            <td>≤ 48 hours</td>
+            <td>Approval workflow timestamp log</td>
+            <td>Per approval event</td>
+            <td>HR Business Partner</td>
+            <td>Auto-escalate to next-level manager at 48h; log frequency; include in manager performance review</td>
+          </tr>
+          <tr>
+            <td class="metric">Background Check Initiation</td>
+            <td>Within 2 days of offer acceptance</td>
+            <td>Compliance checklist timestamp</td>
+            <td>Per hire</td>
+            <td>Compliance Lead</td>
+            <td>Alert Onboarding Owner if not initiated on time; check if pre-hire checklist was sent</td>
+          </tr>
+          <tr>
+            <td class="metric">Training Attendance Rate</td>
+            <td>≥ 90% in first cohort</td>
+            <td>Training management system attendance log</td>
+            <td>Per cohort (bi-weekly)</td>
+            <td>L&amp;D / Training Lead</td>
+            <td>Add catch-up cohort if attendance &lt; 90%; review scheduling conflicts; notify manager of non-attendees</td>
+          </tr>
+          <tr>
+            <td class="metric">Onboarding Satisfaction Score</td>
+            <td>≥ 4.0 / 5.0</td>
+            <td>New hire survey at Day 30</td>
+            <td>Monthly</td>
+            <td>HR Director</td>
+            <td>Review open-text responses; identify new VOC themes; update process if score drops 2 consecutive months</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Control Chart -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-title">Simulated Control Chart — Onboarding Cycle Time</div>
+    <div class="card-sub">Illustrative before/after improvement trajectory · UCL = 25 days, Target = 20 days, LCL = 15 days</div>
+    <canvas id="controlChart" style="max-height:280px;"></canvas>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ DMAIC RUBRIC -->
+<section class="section" id="dmaic-rubric">
+  <div class="section-head">
+    <div class="phase-tag" style="color:var(--gold);border-color:var(--gold);background:rgba(245,166,35,0.07);">DMAIC Rubric</div>
+    <h2>Assessment Criteria &amp; Evidence</h2>
+    <p class="section-desc">The table below maps each DMAIC phase to the evaluation criteria from the case packet, with evidence from this analysis demonstrating how each criterion is met.</p>
+  </div>
+
+  <div class="card">
+    <div style="overflow-x:auto;">
+      <table class="dmaic-table">
+        <thead>
+          <tr>
+            <th style="width:110px;">DMAIC Phase</th>
+            <th style="width:180px;">Criteria</th>
+            <th>Description (from Case)</th>
+            <th>Evidence in This Analysis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="phase-cell define" rowspan="2">DEFINE</td>
+            <td class="criteria-cell">Problem Statement</td>
+            <td class="desc-cell">Clear problem definition including process, gap, and impact; no solution bias</td>
+            <td class="evidence-cell">Problem statement defines the process (offer → fully ready), quantifies the gap (28 vs. 20 days), identifies impact (delayed productivity, manager dissatisfaction), and makes no assumptions about solutions.</td>
+          </tr>
+          <tr>
+            <td class="criteria-cell">Process Scope &amp; SIPOC</td>
+            <td class="desc-cell">Clear start/end points; SIPOC aligns with scope and identifies key elements</td>
+            <td class="evidence-cell">Scope defined: Start = offer acceptance, End = fully ready to work. SIPOC maps all 5 elements across HR, IT, Procurement, Compliance, Training, and Payroll. Excludes recruiting and performance management per case definition.</td>
+          </tr>
+          <tr>
+            <td class="phase-cell measure" rowspan="2">MEASURE</td>
+            <td class="criteria-cell">Metrics &amp; Data Selection</td>
+            <td class="desc-cell">Metrics align to CTQs and problem; appropriate data identified; data limitations acknowledged</td>
+            <td class="evidence-cell">Primary CTQ = cycle time (days). Secondary CTQs = delay frequency, first-day readiness rate. Data: 500 records, 15 categories. Limitation: frequency data does not include severity/duration per incident — cycle time analysis is at cohort level.</td>
+          </tr>
+          <tr>
+            <td class="criteria-cell">Data Analysis &amp; Pareto</td>
+            <td class="desc-cell">Correct use of Pareto thinking; identifies high-impact contributors</td>
+            <td class="evidence-cell">Pareto chart shows cumulative %. Top 5 causes = ~56% of all delays. IT (20.2%) identified as dominant cause. Pareto logic applied: fix the vital few, not the trivial many. 80% line marked on chart.</td>
+          </tr>
+          <tr>
+            <td class="phase-cell analyze" rowspan="2">ANALYZE</td>
+            <td class="criteria-cell">Root Cause Analysis</td>
+            <td class="desc-cell">Uses appropriate tools (5 Whys, Fishbone, C&amp;E Matrix); distinguishes causes from symptoms</td>
+            <td class="evidence-cell">Fishbone diagram applied across 6 cause categories (People, Process, Technology, Equipment, Measurement, Environment). 5 Whys applied to IT provisioning — root cause identified as absence of automated HRIS→IT workflow trigger at offer acceptance.</td>
+          </tr>
+          <tr>
+            <td class="criteria-cell">Cause Prioritization</td>
+            <td class="desc-cell">Logical prioritization of causes tied to CTQs and analysis</td>
+            <td class="evidence-cell">Causes ranked by frequency × impact. IT provisioning, paperwork/admin, and laptop delivery prioritized as Critical based on frequency (&gt;50 records each) and direct impact on Day 1 readiness CTQ. Structural causes (process ownership) prioritized separately.</td>
+          </tr>
+          <tr>
+            <td class="phase-cell improve">IMPROVE</td>
+            <td class="criteria-cell">Improvement Recommendations</td>
+            <td class="desc-cell">Solutions directly address prioritized causes; feasible and process-focused</td>
+            <td class="evidence-cell">8 recommendations listed, each tagged to specific delay causes and record counts. Recommendations are process-focused (automation, workflow integration, pre-staging) rather than individual behavioral fixes. Sequenced into Critical / High / Medium / Ongoing waves.</td>
+          </tr>
+          <tr>
+            <td class="phase-cell control">CONTROL</td>
+            <td class="criteria-cell">Control Plan</td>
+            <td class="desc-cell">Identifies monitoring method, ownership, and response to performance decline</td>
+            <td class="evidence-cell">Control plan covers 8 metrics with target, monitoring method, frequency, named owner, and out-of-control response. Includes satisfaction score, Day 1 readiness, cycle time, manager approval SLA, and compliance initiation timelines.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="footer">DMAIC PROJECT &nbsp;·&nbsp; EMPLOYEE ONBOARDING DELAY &nbsp;·&nbsp; 500 RECORDS · 15 CAUSES · 8 IMPROVEMENTS · 8 CONTROL METRICS &nbsp;·&nbsp; PROPONENT: DERWIN CRISOLOGO JR.</div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* ═══════════════════════════════════════ DATA */
+const causes = [
+  'IT system access not provisioned','Incomplete new hire paperwork','Laptop not delivered',
+  'Manager approval delays','HR data entry errors','Background check delays',
+  'Training session unavailable','Vendor onboarding delays','Payroll setup issues',
+  'Badge/building access delays','Offer letter corrections','Equipment configuration errors',
+  'Security clearance delays','Orientation scheduling conflicts','Start date changes by manager'
+];
+const counts = [101,58,58,43,40,36,29,24,23,22,16,15,14,13,8];
+const categories = ['IT & Systems','Paperwork & Admin','Logistics & Access','Management','Paperwork & Admin',
+  'Compliance','Scheduling & Training','Scheduling & Training','Paperwork & Admin','Logistics & Access',
+  'Paperwork & Admin','IT & Systems','Compliance','Scheduling & Training','Management'];
+const colors = ['#e85d75','#f5a623','#4bc9a8','#7b7ef5','#f5a623','#c678dd','#61afef','#61afef',
+  '#f5a623','#4bc9a8','#f5a623','#e85d75','#c678dd','#61afef','#7b7ef5'];
+const priorities = ['Critical','Critical','Critical','High','High','High','Medium','Medium','Medium','Medium','Low','Low','Low','Low','Low'];
+const total = 500;
+
+/* ═══════════════════════════════════════ TABLE */
+let cum = 0;
+const tbody = document.getElementById('delay-tbody');
+counts.forEach((c,i) => {
+  cum += c;
+  const pct = (c/total*100).toFixed(1);
+  const cumPct = (cum/total*100).toFixed(1);
+  const pclass = priorities[i]==='Critical'?'p-critical':priorities[i]==='High'?'p-high':priorities[i]==='Medium'?'p-medium':'p-low';
+  const fillW = Math.round(c/101*100);
+  tbody.innerHTML += `<tr>
+    <td class="rank">${i+1}</td>
+    <td class="cause">${causes[i]}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px;color:${colors[i]}">${categories[i]}</td>
+    <td class="count">${c}</td>
+    <td class="pct-text">${pct}%</td>
+    <td class="cum-text">${cumPct}%</td>
+    <td class="bar-cell"><div class="bar-wrap"><div class="bar-fill" style="width:${fillW}%;background:${colors[i]}"></div></div></td>
+    <td><span class="priority-badge ${pclass}">${priorities[i]}</span></td>
+  </tr>`;
+});
+
+/* ═══════════════════════════════════════ CHART DEFAULTS */
+Chart.defaults.color = '#5c6a80';
+Chart.defaults.font.family = "'DM Mono', monospace";
+const tip = {
+  backgroundColor:'#161c24', borderColor:'#2e3c50', borderWidth:1,
+  titleColor:'#dde4f0', bodyColor:'#a8b4c8', padding:10
+};
+
+/* Horizontal Bar */
+new Chart(document.getElementById('hbarChart'),{
+  type:'bar',
+  data:{labels:causes, datasets:[{data:counts, backgroundColor:colors, borderRadius:4, borderSkipped:false}]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:true,
+    plugins:{legend:{display:false}, tooltip:{...tip, callbacks:{label:ctx=>` ${ctx.raw} delays (${(ctx.raw/500*100).toFixed(1)}%)`}}},
+    scales:{
+      x:{grid:{color:'#1d2430'}, border:{color:'#242e3d'}, ticks:{font:{size:9}}},
+      y:{grid:{display:false}, border:{display:false}, ticks:{font:{size:9.5}, color:'#a8b4c8'}}
+    }
+  }
+});
+
+/* Donut */
+new Chart(document.getElementById('donutChart'),{
+  type:'doughnut',
+  data:{
+    labels:['IT & Systems','Paperwork & Admin','Logistics & Access','Management','Compliance','Scheduling'],
+    datasets:[{data:[116,137,80,51,50,66],
+      backgroundColor:['#e85d75','#f5a623','#4bc9a8','#7b7ef5','#c678dd','#61afef'],
+      borderWidth:2, borderColor:'#0f1318', hoverOffset:8}]
+  },
+  options:{
+    responsive:true, cutout:'62%',
+    plugins:{
+      legend:{position:'bottom', labels:{boxWidth:10, padding:12, font:{size:10}}},
+      tooltip:{...tip, callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw} (${(ctx.raw/500*100).toFixed(1)}%)`}}
+    }
+  }
+});
+
+/* Pareto */
+let cumP=0;
+const cumPcts = counts.map(v=>{cumP+=v; return parseFloat((cumP/500*100).toFixed(1));});
+const shortL = causes.map(l=>l.length>22?l.slice(0,21)+'…':l);
+const paretoCtx = document.getElementById('paretoChart');
+new Chart(paretoCtx,{
+  type:'bar',
+  data:{
+    labels:shortL,
+    datasets:[
+      {type:'bar', label:'Count', data:counts, backgroundColor:colors, borderRadius:3, yAxisID:'y'},
+      {type:'line', label:'Cumulative %', data:cumPcts, borderColor:'#dde4f0', backgroundColor:'rgba(221,228,240,0.05)',
+        borderWidth:2, pointRadius:3, pointBackgroundColor:'#dde4f0', fill:false, tension:0.3, yAxisID:'y2'},
+      {type:'line', label:'80% Line', data:Array(15).fill(80), borderColor:'rgba(232,93,117,0.6)',
+        borderWidth:1, borderDash:[5,5], pointRadius:0, fill:false, yAxisID:'y2'}
+    ]
+  },
+  options:{
+    responsive:true, interaction:{mode:'index'},
+    plugins:{legend:{labels:{boxWidth:10,font:{size:10},padding:12}}, tooltip:{...tip}},
+    scales:{
+      x:{grid:{display:false}, border:{display:false}, ticks:{font:{size:9}, color:'#5c6a80'}},
+      y:{grid:{color:'#1d2430'}, border:{color:'#242e3d'}, ticks:{font:{size:9}}, title:{display:true,text:'Count',font:{size:9}}},
+      y2:{position:'right', min:0, max:100, grid:{display:false}, border:{color:'#242e3d'},
+        ticks:{font:{size:9}, callback:v=>v+'%'}, title:{display:true,text:'Cumulative %',font:{size:9}}}
+    }
+  }
+});
+
+/* Bubble Chart (C&E Matrix sim) */
+new Chart(document.getElementById('bubbleChart'),{
+  type:'bubble',
+  data:{
+    datasets:[
+      {label:'IT Provisioning', data:[{x:5,y:5,r:22}], backgroundColor:'rgba(232,93,117,0.7)'},
+      {label:'Paperwork & Admin', data:[{x:4,y:4,r:18}], backgroundColor:'rgba(245,166,35,0.7)'},
+      {label:'Laptop Delivery', data:[{x:3,y:5,r:15}], backgroundColor:'rgba(75,201,168,0.7)'},
+      {label:'Manager Approvals', data:[{x:4,y:3,r:13}], backgroundColor:'rgba(123,126,245,0.7)'},
+      {label:'Compliance', data:[{x:2,y:4,r:11}], backgroundColor:'rgba(198,120,221,0.7)'},
+      {label:'Scheduling', data:[{x:3,y:2,r:12}], backgroundColor:'rgba(97,175,239,0.7)'},
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{boxWidth:10,font:{size:9},padding:8}}, tooltip:{...tip}},
+    scales:{
+      x:{min:0,max:6, grid:{color:'#1d2430'}, border:{color:'#242e3d'},
+        title:{display:true,text:'Frequency (1–5)',font:{size:9}}, ticks:{font:{size:9}}},
+      y:{min:0,max:6, grid:{color:'#1d2430'}, border:{color:'#242e3d'},
+        title:{display:true,text:'Impact on CTQ (1–5)',font:{size:9}}, ticks:{font:{size:9}}}
+    }
+  }
+});
+
+/* Category Bar */
+new Chart(document.getElementById('catBarChart'),{
+  type:'bar',
+  data:{
+    labels:['IT & Systems','Paperwork & Admin','Logistics & Access','Scheduling & Training','Management','Compliance'],
+    datasets:[{
+      label:'Delay Count',
+      data:[116,137,80,66,51,50],
+      backgroundColor:['#e85d75','#f5a623','#4bc9a8','#61afef','#7b7ef5','#c678dd'],
+      borderRadius:6, borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false}, tooltip:{...tip, callbacks:{label:ctx=>` ${ctx.raw} delays (${(ctx.raw/500*100).toFixed(1)}%)`}}},
+    scales:{
+      x:{grid:{display:false}, border:{color:'#242e3d'}, ticks:{font:{size:10}, color:'#a8b4c8'}},
+      y:{grid:{color:'#1d2430'}, border:{color:'#242e3d'}, ticks:{font:{size:9}}}
+    }
+  }
+});
+
+/* Impact Chart */
+new Chart(document.getElementById('impactChart'),{
+  type:'bar',
+  data:{
+    labels:['IT Automation','Digital Portal','Laptop Pre-stage','Manager SLA','Compliance Checklist','Training Schedule','Payroll/Badge Parallel','Process Owner'],
+    datasets:[{
+      label:'Delays Addressed',
+      data:[101,114,58,51,50,66,45,500],
+      backgroundColor:['#e85d75','#e85d75','#f5a623','#f5a623','#61afef','#61afef','#98c379','rgba(123,126,245,0.5)'],
+      borderRadius:5
+    }]
+  },
+  options:{
+    responsive:true, indexAxis:'y',
+    plugins:{legend:{display:false}, tooltip:{...tip}},
+    scales:{
+      x:{grid:{color:'#1d2430'}, border:{color:'#242e3d'}, ticks:{font:{size:9}}},
+      y:{grid:{display:false}, border:{display:false}, ticks:{font:{size:9}, color:'#a8b4c8'}}
+    }
+  }
+});
+
+/* Control Chart (simulated) */
+const labels30 = Array.from({length:30},(_,i)=>`W${i+1}`);
+const before = Array.from({length:15},()=>24+Math.random()*12-2);
+const after  = Array.from({length:15},(_,i)=>22-(i*0.55)+Math.random()*3);
+new Chart(document.getElementById('controlChart'),{
+  type:'line',
+  data:{
+    labels:labels30,
+    datasets:[
+      {label:'Cycle Time (days)', data:[...before,...after], borderColor:'#61afef', backgroundColor:'rgba(97,175,239,0.08)',
+        fill:true, borderWidth:2, pointRadius:3, pointBackgroundColor:'#61afef', tension:0.3},
+      {label:'Target (20d)', data:Array(30).fill(20), borderColor:'rgba(75,201,168,0.7)', borderWidth:1.5, borderDash:[6,4], pointRadius:0, fill:false},
+      {label:'UCL (25d)', data:Array(30).fill(25), borderColor:'rgba(232,93,117,0.5)', borderWidth:1, borderDash:[3,3], pointRadius:0, fill:false},
+      {label:'LCL (15d)', data:Array(30).fill(15), borderColor:'rgba(245,166,35,0.4)', borderWidth:1, borderDash:[3,3], pointRadius:0, fill:false},
+    ]
+  },
+  options:{
+    responsive:true, interaction:{mode:'index'},
+    plugins:{
+      legend:{labels:{boxWidth:10,font:{size:10},padding:12}},
+      tooltip:{...tip},
+      annotation:{annotations:{
+        improvement:{type:'line',xMin:14.5,xMax:14.5,borderColor:'rgba(152,195,121,0.7)',borderWidth:2,
+          label:{content:'Improvements Launched',enabled:true}}
+      }}
+    },
+    scales:{
+      x:{grid:{color:'#1d2430'}, border:{color:'#242e3d'}, ticks:{font:{size:9}, maxRotation:0}},
+      y:{min:5, max:45, grid:{color:'#1d2430'}, border:{color:'#242e3d'},
+        ticks:{font:{size:9}, callback:v=>v+'d'}, title:{display:true,text:'Days',font:{size:9}}}
+    }
+  }
+});
+
+/* ═══════════════════════════════════════ NAV SCROLL */
+function scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+</script>
+</body>
+</html>
